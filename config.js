@@ -41,7 +41,7 @@ const CONFIG = {
 
   // Link del script de Google que te avisa por mail cada reserva (ver LEEME.md).
   // Vacío = no se manda mail.
-  avisoMail: ""
+  avisoMail: "https://script.google.com/macros/s/AKfycbzU42jv_s4x47JeoAb3Gf6gqNFnyCLl48Kj3sA4JFTUB6gHiSaguQdx66twS2MMPxdU/exec"
 };
 
 /* Datos de Firebase: se copian desde la consola de Firebase
