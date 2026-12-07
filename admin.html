@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel de turnos | Bandida Nails</title>
+<meta name="theme-color" content="#0b0b0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="iconos/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0c;--bg2:#141416;--text:#f4efe9;--muted:#a8a29b;--accent:#e8b4b8;--accent2:#c9a36b;--line:#26262a;--ok:#8fd19e;--bad:#ff9a9a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-weight:300;line-height:1.5}
+a{color:inherit}
+h1,h2{font-family:'Cormorant Garamond',serif;font-weight:500}
+.wrap{max-width:860px;margin:0 auto;padding:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px}
+header h1{font-size:1.6rem;letter-spacing:.1em}
+header img{width:36px;height:36px;border-radius:50%;vertical-align:middle;margin-right:8px}
+.btn{font:inherit;display:inline-block;background:var(--accent);color:#1a1a1a;border:0;padding:10px 18px;border-radius:999px;font-weight:500;cursor:pointer;text-decoration:none;font-size:.9rem}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.chico{padding:6px 12px;font-size:.8rem}
+.btn.rojo{background:transparent;color:var(--bad);border:1px solid #5a2a2a}
+.btn:disabled{opacity:.5;cursor:wait}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+.card h2{font-size:1.5rem;margin-bottom:12px}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.msg{font-size:.9rem;min-height:1.3em;margin-top:8px;color:var(--muted)}
+.msg.error{color:var(--bad)}
+.login{max-width:360px;margin:12vh auto}
+.login .card{display:grid;gap:12px}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{font:inherit;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.tabs button.on{color:#1a1a1a;background:var(--accent);border-color:var(--accent)}
+.dia{margin:22px 0 8px;color:var(--accent2);text-transform:capitalize;font-weight:500}
+.turno{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.turno .hora{font-size:1.15rem;font-weight:500}
+.turno .det small{color:var(--muted);display:block}
+.turno .acc{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tag{display:inline-block;font-size:.7rem;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle;border:1px solid var(--line)}
+.tag.pendiente{color:var(--accent2);border-color:#5a4a2a}
+.tag.confirmado{color:var(--ok);border-color:#2a5a35}
+.vacio{color:var(--muted);padding:20px 0}
+.a-dia{display:grid;grid-template-columns:130px 1fr 1fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.a-dia label{display:flex;gap:8px;align-items:center;margin:0;font-size:.95rem;color:var(--text);text-transform:capitalize;cursor:pointer}
+.a-dia input[type=checkbox]{width:auto;accent-color:var(--accent)}
+.a-dia input:disabled{opacity:.35}
+.a-serv{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.a-serv .desc{grid-column:1/-1}
+.a-serv .pie{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.a-serv .pie select{width:auto}
+.a-serv .pie button{margin-left:auto}
+#a-mas{margin-top:14px}
+@media(max-width:560px){.a-dia{grid-template-columns:1fr 1fr}.a-dia label{grid-column:1/-1}.a-serv{grid-template-columns:1fr}}
+@media(max-width:560px){.turno{grid-template-columns:56px 1fr}.turno .acc{grid-column:1/-1;justify-content:flex-start}}
+</style>
+</head>
+<body>
+
+<div class="login" id="v-login" hidden>
+  <form class="card" id="f-login">
+    <h2>Panel de turnos</h2>
+    <div><label>Email</label><input name="email" type="email" autocomplete="username" required></div>
+    <div><label>Contraseña</label><input name="pass" type="password" autocomplete="current-password" required></div>
+    <button class="btn" type="submit">Entrar</button>
+    <p class="msg" id="m-login"></p>
+  </form>
+</div>
+
+<div class="wrap" id="v-panel" hidden>
+  <header>
+    <h1><img src="logo.png" alt="">Turnos</h1>
+    <button class="btn ghost chico" id="b-salir">Salir</button>
+  </header>
+
+  <div class="tabs">
+    <button class="on" data-tab="t-lista">Próximos turnos</button>
+    <button data-tab="t-nuevo">Cargar turno</button>
+    <button data-tab="t-bloqueo">Bloquear horarios</button>
+    <button data-tab="t-ajustes">Ajustes</button>
+  </div>
+
+  <section id="t-lista">
+    <div id="lista"><p class="vacio">Cargando…</p></div>
+  </section>
+
+  <section id="t-nuevo" hidden>
+    <form class="card" id="f-nuevo">
+      <h2>Cargar un turno</h2>
+      <p class="msg" style="margin:0 0 12px">Para turnos que te piden por teléfono o en persona.</p>
+      <div class="fila">
+        <div><label>Servicio</label><select name="servicio" id="n-servicio"></select></div>
+        <div><label>Día</label><input name="fecha" type="date" id="n-fecha" required></div>
+        <div><label>Horario</label><select name="hora" id="n-hora" required><option value="">Elegí día</option></select></div>
+      </div>
+      <div class="fila">
+        <div><label>Nombre</label><input name="nombre" required maxlength="80"></div>
+        <div><label>WhatsApp</label><input name="telefono" type="tel" required maxlength="30"></div>
+      </div>
+      <div style="margin-bottom:12px"><label>Nota</label><input name="nota" maxlength="300"></div>
+      <button class="btn" type="submit">Guardar turno</button>
+      <p class="msg" id="m-nuevo"></p>
+    </form>
+  </section>
+
+  <section id="t-bloqueo" hidden>
+    <form class="card" id="f-bloqueo">
+      <h2>Bloquear horarios</h2>
+      <p class="msg" style="margin:0 0 12px">Para días libres, feriados o tramos en que no atendés. Nadie va a poder reservar ahí.</p>
+      <div class="fila">
+        <div><label>Día</label><input name="fecha" type="date" required></div>
+        <div><label>Desde</label><input name="desde" type="time" step="1800"></div>
+        <div><label>Hasta</label><input name="hasta" type="time" step="1800"></div>
+      </div>
+      <p class="msg" style="margin:0 0 12px">Dejá "Desde" y "Hasta" vacíos para bloquear el día entero.</p>
+      <button class="btn" type="submit">Bloquear</button>
+      <p class="msg" id="m-bloqueo"></p>
+    </form>
+    <div class="card">
+      <h2>Bloqueos activos</h2>
+      <div id="bloqueos"><p class="vacio">Cargando…</p></div>
+    </div>
+  </section>
+
+  <section id="t-ajustes" hidden>
+    <form id="f-ajustes">
+      <div class="card">
+        <h2>Datos del salón</h2>
+        <div class="fila">
+          <div><label>WhatsApp (ej: 3412654562)</label><input name="whatsapp" type="tel" required></div>
+          <div><label>Instagram (link)</label><input name="instagram" type="url"></div>
+        </div>
+        <div class="fila">
+          <div><label>Ciudad</label><input name="ciudad" required maxlength="40"></div>
+          <div><label>Zona</label><input name="zona" maxlength="40"></div>
+        </div>
+        <div><label>Dirección 🔒 (no se muestra en la página: solo la ve quien reservó)</label>
+          <input name="direccion" maxlength="120" placeholder="Calle y número"></div>
+      </div>
+      <div class="card">
+        <h2>Días y horarios de atención</h2>
+        <div id="a-agenda"></div>
+      </div>
+      <div class="card">
+        <h2>Servicios</h2>
+        <div id="a-servicios"></div>
+        <button type="button" class="btn ghost chico" id="a-mas">+ Agregar servicio</button>
+      </div>
+      <button class="btn" type="submit">Guardar cambios</button>
+      <p class="msg" id="m-ajustes"></p>
+    </form>
+  </section>
+</div>
+
+<script src="config.js"></script>
+<script type="module">
+import { db, auth, configurado, aMin, aHora, fechaISO, fechaLinda, slotId, ocupadosDelDia, horariosLibres, reservar,
+  cargarAjustes, guardarAjustes, leerDireccion, duracionTexto, DIAS } from "./js/agenda.js";
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { collection, query, where, getDocs, doc, updateDoc, writeBatch }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const hoy = () => fechaISO(new Date());
+
+if (!configurado) {
+  document.body.innerHTML = `<div class="login"><div class="card"><h2>Falta configurar Firebase</h2>
+    <p class="msg">Completá los datos de FIREBASE en config.js (ver LEEME.md).</p></div></div>`;
+  throw new Error("Firebase sin configurar");
+}
+
+let direccion = "";
+onAuthStateChanged(auth, async u => {
+  const admin = u && !u.isAnonymous; // una sesión anónima es de una clienta (p. ej. una reserva de prueba)
+  $("#v-login").hidden = admin;
+  $("#v-panel").hidden = !admin;
+  if (!admin) return;
+  await cargarAjustes();
+  direccion = await leerDireccion();
+  pintarSelectServicios(); pintarAjustes();
+  cargarLista(); cargarBloqueos();
+});
+
+$("#f-login").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target;
+  $("#m-login").className = "msg"; $("#m-login").textContent = "Entrando…";
+  try { await signInWithEmailAndPassword(auth, f.email.value.trim(), f.pass.value); $("#m-login").textContent = ""; }
+  catch { $("#m-login").className = "msg error"; $("#m-login").textContent = "Email o contraseña incorrectos."; }
+};
+$("#b-salir").onclick = () => signOut(auth);
+
+// Pestañas
+document.querySelector(".tabs").onclick = e => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  ["t-lista", "t-nuevo", "t-bloqueo", "t-ajustes"].forEach(id => $("#" + id).hidden = id !== b.dataset.tab);
+};
+
+// ---------- Lista de turnos ----------
+let turnos = [];
+async function cargarLista() {
+  try {
+    const snap = await getDocs(query(collection(db, "turnos"), where("fecha", ">=", hoy())));
+    turnos = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+    pintarLista();
+  } catch (err) {
+    console.error(err);
+    $("#lista").innerHTML = `<p class="vacio">No se pudieron leer los turnos. ¿Este usuario es el administrador configurado en las reglas de Firebase?</p>`;
+  }
+}
+
+function pintarLista() {
+  if (!turnos.length) { $("#lista").innerHTML = `<p class="vacio">No hay turnos próximos.</p>`; return; }
+  let html = "", dia = "";
+  for (const t of turnos) {
+    if (t.fecha !== dia) { dia = t.fecha; html += `<p class="dia">${t.fecha === hoy() ? "Hoy · " : ""}${fechaLinda(t.fecha)}</p>`; }
+    const tel = String(t.telefono).replace(/\D/g, "");
+    const wa = `https://wa.me/${tel.startsWith("54") ? tel : "549" + tel.replace(/^0/, "")}?text=${encodeURIComponent(
+      `Hola ${t.nombre}! Te confirmo tu turno de ${t.servicio} el ${fechaLinda(t.fecha)} a las ${t.hora} hs.` +
+      (direccion ? ` Te espero en ${direccion}, ${CONFIG.ciudad}.` : "") + ` ¡Te esperamos!`)}`;
+    html += `<div class="turno">
+      <div class="hora">${esc(t.hora)}</div>
+      <div class="det">${esc(t.nombre)}<span class="tag ${esc(t.estado)}">${esc(t.estado)}</span>
+        <small>${esc(t.servicio)} · ${esc(t.duracion)} min · ${esc(t.telefono)}</small>
+        ${t.nota ? `<small>“${esc(t.nota)}”</small>` : ""}</div>
+      <div class="acc">
+        <a class="btn ghost chico" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>
+        ${t.estado !== "confirmado" ? `<button class="btn chico" data-ok="${t.id}">Confirmar</button>` : ""}
+        <button class="btn rojo chico" data-del="${t.id}">Cancelar</button>
+      </div></div>`;
+  }
+  $("#lista").innerHTML = html;
+}
+
+$("#lista").onclick = async e => {
+  const ok = e.target.closest("[data-ok]"), del = e.target.closest("[data-del]");
+  if (ok) {
+    ok.disabled = true;
+    await updateDoc(doc(db, "turnos", ok.dataset.ok), { estado: "confirmado" });
+    turnos.find(t => t.id === ok.dataset.ok).estado = "confirmado";
+    pintarLista();
+  }
+  if (del) {
+    const t = turnos.find(x => x.id === del.dataset.del);
+    if (!confirm(`¿Cancelar el turno de ${t.nombre} (${fechaLinda(t.fecha)} ${t.hora})? El horario queda libre otra vez.`)) return;
+    del.disabled = true;
+    const batch = writeBatch(db);
+    const ocup = await getDocs(query(collection(db, "ocupados"), where("turno", "==", t.id)));
+    ocup.forEach(d => batch.delete(d.ref));
+    batch.delete(doc(db, "turnos", t.id));
+    await batch.commit();
+    turnos = turnos.filter(x => x.id !== t.id);
+    pintarLista();
+  }
+};
+
+// ---------- Cargar turno a mano ----------
+function pintarSelectServicios() {
+  $("#n-servicio").innerHTML = CONFIG.servicios.map((s, i) =>
+    `<option value="${i}">${esc(s.n)} (${duracionTexto(s.min)})</option>`).join("");
+}
+$("#n-fecha").min = hoy();
+async function pintarHorasNuevo() {
+  const fecha = $("#n-fecha").value, sel = $("#n-hora");
+  if (!fecha) return;
+  sel.innerHTML = `<option value="">Buscando…</option>`;
+  const libres = horariosLibres(fecha, CONFIG.servicios[$("#n-servicio").value].min, await ocupadosDelDia(fecha));
+  sel.innerHTML = libres.length
+    ? `<option value="">Elegí</option>` + libres.map(t => `<option value="${t}">${aHora(t)}</option>`).join("")
+    : `<option value="">Sin horarios libres</option>`;
+}
+$("#n-fecha").onchange = pintarHorasNuevo;
+$("#n-servicio").onchange = pintarHorasNuevo;
+
+$("#f-nuevo").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, s = CONFIG.servicios[f.servicio.value], m = $("#m-nuevo");
+  if (!f.hora.value) { m.className = "msg error"; m.textContent = "Elegí un horario."; return; }
+  try {
+    await reservar({ servicio: s.n, duracion: s.min, fecha: f.fecha.value, inicio: +f.hora.value,
+      nombre: f.nombre.value.trim(), telefono: f.telefono.value.trim(), nota: f.nota.value.trim() });
+    m.className = "msg"; m.textContent = "Turno guardado.";
+    f.reset(); $("#n-hora").innerHTML = `<option value="">Elegí día</option>`;
+    cargarLista();
+  } catch (err) {
+    console.error(err); m.className = "msg error"; m.textContent = "No se pudo guardar: ese horario ya está ocupado.";
+    pintarHorasNuevo();
+  }
+};
+
+// ---------- Bloqueos ----------
+$("#f-bloqueo").fecha.min = hoy();
+$("#f-bloqueo").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, m = $("#m-bloqueo"), fecha = f.fecha.value;
+  const rango = CONFIG.agenda[new Date(fecha + "T00:00").getDay()];
+  if (!rango) { m.className = "msg error"; m.textContent = "Ese día ya está cerrado según tu agenda."; return; }
+  const desde = f.desde.value ? aMin(f.desde.value) : aMin(rango[0]);
+  const hasta = f.hasta.value ? aMin(f.hasta.value) : aMin(rango[1]);
+  if (hasta <= desde) { m.className = "msg error"; m.textContent = "\"Hasta\" tiene que ser después de \"Desde\"."; return; }
+  const ocupados = await ocupadosDelDia(fecha);
+  const batch = writeBatch(db);
+  let n = 0;
+  const inicio = desde - (desde % CONFIG.intervalo);
+  for (let t = inicio; t < hasta; t += CONFIG.intervalo) {
+    if (ocupados.has(t)) continue; // ya hay un turno o bloqueo ahí
+    batch.set(doc(db, "ocupados", slotId(fecha, t)), { fecha, hora: aHora(t), turno: "bloqueo" });
+    n++;
+  }
+  if (!n) { m.className = "msg"; m.textContent = "Ese tramo ya estaba todo ocupado."; return; }
+  await batch.commit();
+  m.className = "msg";
+  m.textContent = `Bloqueado ${fechaLinda(fecha)} de ${aHora(desde)} a ${aHora(hasta)}.` +
+    (ocupados.size ? " Ojo: ya había turnos ese día; esos siguen en pie." : "");
+  f.reset(); cargarBloqueos();
+};
+
+async function cargarBloqueos() {
+  const snap = await getDocs(query(collection(db, "ocupados"), where("turno", "==", "bloqueo")));
+  const porDia = {};
+  snap.docs.forEach(d => {
+    const x = d.data();
+    if (x.fecha >= hoy()) (porDia[x.fecha] ||= []).push({ ref: d.ref, hora: x.hora });
+  });
+  const dias = Object.keys(porDia).sort();
+  $("#bloqueos").innerHTML = dias.length ? dias.map(f => {
+    const hs = porDia[f].map(x => x.hora).sort();
+    return `<div class="turno"><div class="hora" style="font-size:.95rem;text-transform:capitalize">${fechaLinda(f).split(" ").slice(0, 2).join(" ")}</div>
+      <div class="det">${hs.length} horario(s)<small>${hs[0]} a ${aHora(aMin(hs.at(-1)) + CONFIG.intervalo)}</small></div>
+      <div class="acc"><button class="btn rojo chico" data-libre="${f}">Desbloquear</button></div></div>`;
+  }).join("") : `<p class="vacio">No hay horarios bloqueados.</p>`;
+  $("#bloqueos").onclick = async e => {
+    const b = e.target.closest("[data-libre]"); if (!b) return;
+    b.disabled = true;
+    const batch = writeBatch(db);
+    porDia[b.dataset.libre].forEach(x => batch.delete(x.ref));
+    await batch.commit();
+    cargarBloqueos();
+  };
+}
+
+// ---------- Ajustes ----------
+const DURACIONES = [30, 45, 60, 75, 90, 105, 120, 150, 180];
+const ORDEN_DIAS = [1, 2, 3, 4, 5, 6, 0];
+let servEdit = [];
+
+function pintarAjustes() {
+  const f = $("#f-ajustes");
+  f.whatsapp.value = String(CONFIG.whatsapp).replace(/^549/, "");
+  f.instagram.value = CONFIG.instagram || "";
+  f.ciudad.value = CONFIG.ciudad || "";
+  f.zona.value = CONFIG.zona || "";
+  f.direccion.value = direccion;
+  $("#a-agenda").innerHTML = ORDEN_DIAS.map(d => {
+    const r = CONFIG.agenda[d];
+    return `<div class="a-dia" data-dia="${d}">
+      <label><input type="checkbox" ${r ? "checked" : ""}> ${DIAS[d]}</label>
+      <input type="time" step="1800" value="${r ? r[0] : "08:00"}" ${r ? "" : "disabled"} aria-label="Desde">
+      <input type="time" step="1800" value="${r ? r[1] : "20:00"}" ${r ? "" : "disabled"} aria-label="Hasta">
+    </div>`;
+  }).join("");
+  servEdit = CONFIG.servicios.map(s => ({ ...s }));
+  pintarServiciosEdit();
+}
+
+$("#a-agenda").onchange = e => {
+  if (e.target.type !== "checkbox") return;
+  e.target.closest(".a-dia").querySelectorAll("input[type=time]").forEach(i => i.disabled = !e.target.checked);
+};
+
+function pintarServiciosEdit() {
+  $("#a-servicios").innerHTML = servEdit.map((s, i) => `<div class="a-serv" data-i="${i}">
+      <div><label>Nombre</label><input data-k="n" value="${esc(s.n)}" required maxlength="60"></div>
+      <div><label>Precio (vacío = no se muestra)</label><input data-k="p" value="${esc(s.p)}" maxlength="40" placeholder="Ej: $15.000"></div>
+      <div class="desc"><label>Descripción</label><input data-k="d" value="${esc(s.d)}" maxlength="160"></div>
+      <div class="pie"><label style="margin:0">Duración</label>
+        <select data-k="min">${DURACIONES.map(m => `<option value="${m}" ${m === s.min ? "selected" : ""}>${duracionTexto(m)}</option>`).join("")}</select>
+        <button type="button" class="btn rojo chico" data-quitar="${i}">Quitar</button></div>
+    </div>`).join("");
+}
+
+$("#a-servicios").oninput = e => {
+  const k = e.target.dataset.k; if (!k) return;
+  const s = servEdit[e.target.closest(".a-serv").dataset.i];
+  s[k] = k === "min" ? +e.target.value : e.target.value;
+};
+$("#a-servicios").onclick = e => {
+  const b = e.target.closest("[data-quitar]"); if (!b) return;
+  if (servEdit.length === 1) return alert("Tiene que quedar al menos un servicio.");
+  if (!confirm(`¿Quitar "${servEdit[b.dataset.quitar].n}"? Los turnos ya reservados no se borran.`)) return;
+  servEdit.splice(+b.dataset.quitar, 1); pintarServiciosEdit();
+};
+$("#a-mas").onclick = () => {
+  servEdit.push({ n: "", d: "", p: "", min: 60 }); pintarServiciosEdit();
+  $("#a-servicios").lastElementChild.querySelector("input").focus();
+};
+
+$("#f-ajustes").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, m = $("#m-ajustes"), btn = f.querySelector("button[type=submit]");
+  const error = t => { m.className = "msg error"; m.textContent = t; };
+  let tel = f.whatsapp.value.replace(/\D/g, "").replace(/^0/, "");
+  if (tel.startsWith("54")) tel = tel.slice(2).replace(/^9/, "");
+  if (tel.length !== 10) return error("El WhatsApp tiene que tener 10 números: característica sin 0 y número sin 15 (ej: 3412654562).");
+  const agenda = {};
+  for (const fila of document.querySelectorAll(".a-dia")) {
+    const [chk, desde, hasta] = fila.querySelectorAll("input");
+    if (!chk.checked) continue;
+    if (!desde.value || !hasta.value || aMin(hasta.value) <= aMin(desde.value))
+      return error(`Revisá el horario del ${DIAS[fila.dataset.dia]}: "hasta" tiene que ser después de "desde".`);
+    agenda[fila.dataset.dia] = [desde.value, hasta.value];
+  }
+  if (!Object.keys(agenda).length) return error("Marcá al menos un día de atención.");
+  const servicios = servEdit.map(s => ({ n: s.n.trim(), d: s.d.trim(), p: s.p.trim(), min: +s.min }));
+  if (servicios.some(s => !s.n)) return error("Todos los servicios necesitan un nombre.");
+  btn.disabled = true; m.className = "msg"; m.textContent = "Guardando…";
+  try {
+    await guardarAjustes(
+      { whatsapp: "549" + tel, instagram: f.instagram.value.trim(), ciudad: f.ciudad.value.trim(),
+        zona: f.zona.value.trim(), agenda, servicios },
+      { direccion: f.direccion.value.trim() });
+    direccion = f.direccion.value.trim();
+    pintarSelectServicios(); pintarAjustes();
+    m.textContent = "Guardado. Los cambios ya se ven en la página.";
+  } catch (err) {
+    console.error(err); error("No se pudo guardar. Revisá la conexión.");
+  }
+  btn.disabled = false;
+};
+</script>
+</body>
+</html>
